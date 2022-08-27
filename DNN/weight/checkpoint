@@ -1,0 +1,2 @@
+model_checkpoint_path: "DecWeight"
+all_model_checkpoint_paths: "DecWeight"
