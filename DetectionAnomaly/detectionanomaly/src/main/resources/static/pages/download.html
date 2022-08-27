@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Title</title>
+    <link rel="stylesheet" href="../assets/css/layui.css">
+    <link rel="stylesheet" href="../assets/css/view.css"/>
+    <link rel="stylesheet" href="../bootstrap/css/bootstrap.min.css">
+    <script src="../js/echarts.min.js"></script>
+    <script src="../assets/layui.all.js"></script>
+    <script src="../js/jquery-3.4.1.min.js"></script>
+</head>
+<body class="layui-view-body">
+<div class="layui-content">
+    <div class="row" style="margin-top: 20px;">
+        <div class="col-md-10 col-md-offset-1">
+            <!--上传店铺数据-->
+            <div class="panel panel-default">
+                <div class="panel-heading">
+                    <h3 class="panel-title" style="margin-bottom: 10px;">下载数据</h3>
+                </div>
+                <div class="panel-body">
+                    <div class="layui-card">
+                        <div class="layui-card-body chart-card">
+                            <div class="chart-header">
+                                <div class="row">
+                                    <div class="metawrap col-md-6">
+                                        <div class="meta">
+                                            <span>正常数据</span>
+                                        </div>
+                                        <div class="total" id="allnormolData">0</div>
+                                    </div>
+                                    <div class="metawrap col-md-6">
+                                        <div class="meta">
+                                            <span>总异常数</span>
+                                        </div>
+                                        <div class="total" id="allerrorData">0</div>
+                                    </div>
+                                </div>
+
+
+                            </div>
+                            <div class="chart-footer">
+                                <div class="row">
+                                    <div class="field col-md-6">
+                                        <span>占比</span>
+                                        <span id="normolDataPercent">0%</span>
+                                        <span id="normoldataUploadlink"><a>点击检测</a></span>
+                                    </div>
+                                    <div class="field col-md-6">
+                                        <span>占比</span>
+                                        <span id="errorDataPercent">0%</span>
+                                        <span id="errordataUploadlink"><a>点击检测</a></span>
+                                    </div>
+                                </div>
+                                <div style="margin-top: 5%">
+                                    <div style="text-align:center;margin-top: 5%">
+<!--                                        <button id="btnDownLoad" class="btn btn-success startupshop" disabled="disabled" onclick="download()">下载数据</button>-->
+                                            <a id="btnDownLoad" class="btn btn-success startupshop" href="/downloadFile">下载数据</a>
+                                    </div>
+
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+        <div class="col-md-10 col-md-offset-1">
+            <h3>数据检测使用说明</h3><br>
+            1.请<a  href="#"  style="color: #00a2d4">上传数据</a>并<a  href="#"  style="color: #00a2d4">检测数据</a>后再使用下载数据的功能<br><br>
+            2.本数据为检测后的异常数据,模板为<a  href="#"  style="color: #00a2d4">异常数据表</a><br><br>
+            3.若页面卡顿,上传失败等,请尝试清空浏览器缓存或使用Chrome浏览器或火狐浏览器打开<br><br>
+        </div>
+    </div>
+</div>
+
+</body>
+<script>
+    //刷新页面
+    window.onload = function () {
+
+
+        $.ajax({
+            type: "GET",
+            url:"/getStatus",
+            data: {
+            },
+            async: true,
+            dataType: "json",
+            success: function (data) {
+                //第一个卡片数据更新
+                $("#allnormolData").html(data.normalDatas)
+                $("#normolDataPercent").html(data.normalDatasPercent)
+                if(data.normalDatas!==0){
+                    $("#normoldataUploadlink").css('display','none')
+                }
+
+                //第二个卡片数据更新
+                $("#allerrorData").html(data.errorDatas)
+                $("#errorDataPercent").html(data.errorDatasPercent)
+                if(data.errorDatas!==0){
+                    $("#errordataUploadlink").css('display','none')
+                }
+
+                //解禁下载按钮
+                if(data.normalDatas!==0 && data.errorDatas!==0){
+                    $("#btnDownLoad").attr("disabled",false)
+                }
+            }
+        });
+    }
+    //检测数据
+    function download(){
+            $.ajax({
+                type: "GET",
+                url:"/detect",
+                data: {
+                },
+                async: true,
+                dataType: "json",
+                success: function (data) {
+                    if(data.status==="上传成功"){
+                        $("#msg2").css('display','block')
+                    }
+                    $("#gifshow").css('display','none')
+
+                    $(".layui-layer-btn1").css('display','block')
+                    //layer.closeAll();
+                }
+            });
+
+    }
+</script>
+</html>

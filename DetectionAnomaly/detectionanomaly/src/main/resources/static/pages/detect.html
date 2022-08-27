@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Title</title>
+    <link rel="stylesheet" href="../assets/css/layui.css">
+    <link rel="stylesheet" href="../assets/css/view.css"/>
+    <link rel="stylesheet" href="../bootstrap/css/bootstrap.min.css">
+    <script src="../js/echarts.min.js"></script>
+    <script src="../assets/layui.all.js"></script>
+    <script src="../js/jquery-3.4.1.min.js"></script>
+</head>
+<body class="layui-view-body">
+    <div class="layui-content">
+        <div class="row" style="margin-top: 20px;">
+            <div class="col-md-6">
+                <!--上传店铺数据-->
+                <div class="panel panel-default">
+                    <div class="panel-heading">
+                        <h3 class="panel-title" style="margin-bottom: 10px;">数据检测</h3>
+                    </div>
+                    <div class="panel-body">
+                        <div class="layui-card">
+                            <div class="layui-card-body chart-card">
+                                <div class="chart-header">
+                                    <div class="row">
+                                        <div class="metawrap col-md-6">
+                                            <div class="meta">
+                                                <span>总店铺数</span>
+                                            </div>
+                                            <div class="total" id="allCommodit">0</div>
+                                        </div>
+                                        <div class="metawrap col-md-6">
+                                            <div class="meta">
+                                                <span>总店铺数</span>
+                                            </div>
+                                            <div class="total" id="allShop">0</div>
+                                        </div>
+                                    </div>
+
+
+                                </div>
+                                <div class="chart-footer">
+                                    <div class="row">
+                                        <div class="field col-md-6">
+                                            <span>上传文件</span>
+                                            <span id="allCommoditFiles">0</span>
+                                            <span id="commoditUploadlink"><a href="../pages/upload.html">点击上传</a></span>
+                                        </div>
+                                        <div class="field col-md-6">
+                                            <span>上传文件</span>
+                                            <span id="allShopFiles">0</span>
+                                            <span id="shopUploadlink"><a href="../pages/upload.html">点击上传</a></span>
+                                        </div>
+                                    </div>
+                                    <div style="margin-top: 5%">
+                                        <span>模型选择</span>
+                                        <select class="form-control">
+                                            <option>BP500(推荐)</option>
+                                            <option>BP200</option>
+                                            <option>BP1000</option>
+                                        </select>
+                                        <div style="text-align:center;margin-top: 5%">
+                                            <button class="btn btn-success startupshop" onclick="detect()">开始检测</button>
+                                        </div>
+
+                                    </div>
+                                </div>
+
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+            <div class="col-md-6">
+                <h3>数据检测使用说明</h3><br>
+                1.请确认商品数据和店铺数据成功<a href="#" style="color: #00a2d4">载入列队</a>后再进行数据检测<br><br>
+                2.本模型算法主要采用Kmeans+BP神经网络,请选择对应的模型后进行数据检测<br><br>
+                3.若希望在Web页面端查看详细<a href="#" style="color: #00a2d4">数据分析</a>,可先进行数据上传后再访问<a href="#"  style="color: #00a2d4">数据统计</a>和<a href="#"  style="color: #00a2d4">店铺统计</a>的功能查看数据详细报告<br><br>
+                4.检测完毕后,可直接访问<a href="#" style="color: #00a2d4">下载数据</a>获取检测结果<br><br>
+                5.若页面卡顿,上传失败等,请尝试清空浏览器缓存或使用Chrome浏览器或火狐浏览器打开<br><br>
+            </div>
+        </div>
+    </div>
+
+</body>
+<script>
+    //刷新页面
+    window.onload = function () {
+
+
+        $.ajax({
+            type: "GET",
+            url:"/getStatus",
+            data: {
+            },
+            async: true,
+            dataType: "json",
+            success: function (data) {
+                //第一个卡片数据更新
+                $("#allCommodit").html(data.allCommodits)
+                $("#allCommoditFiles").html(data.allCommoditFiles)
+                if(data.allCommoditFiles!==0){
+                    $("#commoditUploadlink").css('display','none')
+                }
+
+                // //第二个卡片数据更新
+                $("#allShop").html(data.allShops)
+                $("#allShopFiles").html(data.allShopFiles)
+                if(data.allShopFiles!==0){
+                    $("#shopUploadlink").css('display','none')
+                }
+            }
+        });
+    }
+    //检测数据
+    function detect(){
+        layer.open({
+            type: 0,
+            title: '提示',
+            area: ['390px', '260px'],
+            shade: 0,
+            maxmin: true,
+            btnAlign: 'c',
+            // closeBtn :0,
+            // content: '<h3>请勿频繁上传数据<br></br>请确认数据是否已上传</h3>',
+            content: '<div style="height: 100%;width: 100%;">' +
+                '<img id="gifshow" src="../img/upload.gif"  style="height: 100%;width: auto;display: none;margin-left: 20%;">' +
+                '<h3 id="msg1" style="text-align:center;">请确认商品和店铺数据是否上传</h3>'+
+                '<h3 id="msg2" style="text-align:center;display: none">检测成功</h3>'+
+                '</div>',
+            btn: ['确定', '取消'],
+            yes: function(){
+                //关闭文字提示,打开GIF,发送请求
+                $("#msg1").css('display','none')
+                $(".layui-layer-btn0").css('display','none')
+                $(".layui-layer-btn1").css('display','none')
+                $("#gifshow").css('display','block')
+
+                $.ajax({
+                    type: "GET",
+                    url:"/detect",
+                    data: {
+                    },
+                    async: true,
+                    dataType: "json",
+                    success: function (data) {
+                        if(data.status==="上传成功"){
+                            $("#msg2").css('display','block')
+                        }
+                        $("#gifshow").css('display','none')
+
+                        $(".layui-layer-btn1").css('display','block')
+                        //layer.closeAll();
+                    }
+                });
+            },
+            btn2: function(){
+                layer.closeAll();
+            }
+
+        });
+    }
+</script>
+</html>

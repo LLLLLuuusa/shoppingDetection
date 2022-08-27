@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <title>ECharts</title>
+    <meta name="renderer" content="webkit">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+    <script type="text/javascript" src="../assets/layui.all.js"></script>
+    <script type="text/javascript" src="../js/jquery-3.4.1.min.js"></script>
+</head>
+<script>
+    function showBox(){
+        layer.open({
+            type: 2 //此处以iframe举例
+            ,title: '当你选择该窗体时，即会在最顶端'
+            ,area: ['390px', '260px']
+            ,shade: 0
+            ,maxmin: true
+            ,offset: [ //为了演示，随机坐标
+                Math.random()*($(window).height()-300)
+                ,Math.random()*($(window).width()-590)
+            ]
+            ,content: 'http://layer.layui.com/test/settop.html'
+            ,btn: ['继续弹出', '全部关闭'] //只是为了演示
+            ,yes: function(){
+                $(that).click();
+            }
+            ,btn2: function(){
+                layer.closeAll();
+            }
+
+            ,zIndex: layer.zIndex //重点1
+            ,success: function(layero){
+                layer.setTop(layero); //重点2
+            }
+        });
+    }
+</script>
+<body>
+    <img src="../img/upload.gif" style="height: 100%;width: auto">
+    <input type="button" value="点击弹框" onclick="showBox();">
+
+</body>
+</html>

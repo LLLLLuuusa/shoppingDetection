@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <link rel="stylesheet" href="../assets/css/layui.css">
+    <link rel="stylesheet" href="../assets/css/view.css"/>
+    <link rel="stylesheet" href="../bootstrap/css/bootstrap.min.css">
+    <script src="../js/echarts.min.js"></script>
+    <script src="../assets/layui.all.js"></script>
+    <script src="../js/jquery-3.4.1.min.js"></script>
+    <title></title>
+</head>
+<body class="layui-view-body">
+    <div class="layui-content">
+        <div class="layui-row layui-col-space20">
+            <div class="layui-col-sm6 layui-col-md3">
+                <div class="layui-card">
+                    <div class="layui-card-body chart-card">
+                        <div class="chart-header">
+                            <div class="metawrap">
+                                <div class="meta">
+                                    <span>总商品数</span>
+                                </div>
+                                <div class="total" id="allCommodit">0</div>
+                            </div>
+                        </div>
+                        <div class="chart-footer">
+                            <div class="field">
+                                <span>上传文件数</span>
+                                <span id="allCommoditFiles">0</span>
+                                <span id="commoditUploadlink"><a href="../pages/upload.html">点击上传</a></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="layui-col-sm6 layui-col-md3">
+                <div class="layui-card">
+                    <div class="layui-card-body chart-card">
+                        <div class="chart-header">
+                            <div class="metawrap">
+                                <div class="meta">
+                                    <span>总店铺数</span>
+                                </div>
+                                <div class="total" id="allShop">0</div>
+                            </div>
+                        </div>
+                        <div class="chart-footer">
+                            <div class="field">
+                                <span>上传文件</span>
+                                <span id="allShopFiles">0</span>
+                                <span id="shopUploadlink"><a href="../pages/upload.html">点击上传</a></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="layui-col-sm6 layui-col-md3">
+                <div class="layui-card">
+                    <div class="layui-card-body chart-card">
+                        <div class="chart-header">
+                            <div class="metawrap">
+                                <div class="meta">
+                                    <span>正常数据</span>
+                                </div>
+                                <div class="total" id="allnormolData">0</div>
+                            </div>
+                        </div>
+                        <div class="chart-footer">
+                            <div class="field">
+                                <span>占比</span>
+                                <span id="normolDataPercent">0%</span>
+                                <span id="normoldataUploadlink"><a>点击检测</a></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="layui-col-sm6 layui-col-md3">
+                <div class="layui-card">
+                    <div class="layui-card-body chart-card">
+                        <div class="chart-header">
+                            <div class="metawrap">
+                                <div class="meta">
+                                    <span>总异常数</span>
+                                </div>
+                                <div class="total" id="allerrorData">0</div>
+                            </div>
+                        </div>
+                        <div class="chart-footer">
+                            <div class="field">
+                                <span>占比</span>
+                                <span id="errorDataPercent">0%</span>
+                                <span id="errordataUploadlink"><a>点击检测</a></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="layui-col-sm12 layui-col-md12" >
+                <div class="layui-card">
+                    <div class="layui-card-body chart-card">
+                        <div class="row">
+                            <div class="col-md-6" >
+                                <div id="bing" style="width: 40vw;height:100vh;"></div>
+                            </div>
+                            <div class="col-md-6">
+                                <div id="zhu" class="col-md-6" style="width: 40vw;height:70vh;"></div>
+                            </div>
+                        </div>
+
+
+
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+     var element = layui.element;
+     var app = {};
+     var normalData=0;
+     var priceErrorData=0;
+     var scaleErrorData=0;
+     window.onload = function () {
+
+
+         $.ajax({
+             type: "GET",
+             url:"/getStatus",
+             data: {
+             },
+             async: true,
+             dataType: "json",
+             success: function (data) {
+                 normalData=data.normalDatas;
+                 priceErrorData=data.priceErrorDatas;
+                 scaleErrorData=data.scaleErrorDatas;
+                 // 指定图表的配置项和数据
+                 var bingoption = {
+                     title: {
+                         text: '全部数据分析图',
+                         subtext: '饼状图',
+                         left: 'center'
+                     },
+                     tooltip: {
+                         trigger: 'item'
+                     },
+                     legend: {
+                         orient: 'vertical',
+                         left: 'left'
+                     },
+                     series: [
+                         {
+                             name: 'Access From',
+                             type: 'pie',
+                             radius: '50%',
+                             color:["#91CC75","#FFC858","#FF6347"],
+                             data: [
+                                 { value: normalData, name: '正常数据' },
+                                 { value: scaleErrorData, name: '销量异常' },
+                                 { value: priceErrorData, name: '标价异常' }
+                             ],
+                             emphasis: {
+                                 itemStyle: {
+                                     shadowBlur: 10,
+                                     shadowOffsetX: 0,
+                                     shadowColor: 'rgba(0, 0, 0, 0.5)'
+                                 }
+                             }
+                         }
+                     ]
+                 };
+
+                 var zhuoption = {
+                     tooltip: {
+                         trigger: 'axis',
+                         axisPointer: {
+                             type: 'shadow'
+                         }
+                     },
+                     grid:{undefined,
+                         left: '1%',
+                         right: '1%',
+                         bottom: '0%',
+                         top: '35%',
+                         containLabel: true
+                     },
+                     color:["#3F60C6","#FFC858","#FF6347"],
+                     legend: {
+                         data: ['正常数据', '标价异常', '销量异常']
+                     },
+                     xAxis: [
+                         {
+                             type: 'category',
+                             axisTick: { show: false },
+                             data: ['数据类型']
+                         }
+                     ],
+                     yAxis: [
+                         {
+                             type: 'value'
+                         }
+                     ],
+                     series: [
+                         {
+                             barWidth:50,
+                             name: '正常数据',
+                             type: 'bar',
+                             barGap: 0,
+                             label: labelOption,
+                             emphasis: {
+                                 focus: 'series'
+                             },
+                             data: [normalData]
+                         },
+                         {
+                             barWidth:50,
+                             name: '销量异常',
+                             type: 'bar',
+                             label: labelOption,
+                             emphasis: {
+                                 focus: 'series'
+                             },
+                             data: [scaleErrorData]
+                         },
+                         {
+                             barWidth:50,
+                             name: '标价异常',
+                             type: 'bar',
+                             label: labelOption,
+                             emphasis: {
+                                 focus: 'series'
+                             },
+                             data: [priceErrorData]
+                         }
+
+                     ]
+                 };
+
+                 // 使用刚指定的配置项和数据显示图表。
+                 bingChart.setOption(bingoption);
+                 zhuChart.setOption(zhuoption);
+
+                 //第一个卡片数据更新
+                 $("#allCommodit").html(data.allCommodits)
+                 $("#allCommoditFiles").html(data.allCommoditFiles)
+                 if(data.allCommoditFiles!==0){
+                     $("#commoditUploadlink").css('display','none')
+                 }
+
+                 // //第二个卡片数据更新
+                 $("#allShop").html(data.allShops)
+                 $("#allShopFiles").html(data.allShopFiles)
+                 if(data.allShopFiles!==0){
+                     $("#shopUploadlink").css('display','none')
+                 }
+
+                 //第三个卡片数据更新
+                 $("#allnormolData").html(data.normalDatas)
+                 $("#normolDataPercent").html(data.normalDatasPercent)
+                 if(data.normalDatas!==0){
+                     $("#normoldataUploadlink").css('display','none')
+                 }
+
+                 //第四个卡片数据更新
+                 $("#allerrorData").html(data.errorDatas)
+                 $("#errorDataPercent").html(data.errorDatasPercent)
+                 if(data.errorDatas!==0){
+                     $("#errordataUploadlink").css('display','none')
+                 }
+
+             }
+         });
+     }
+
+     // 基于准备好的dom，初始化echarts实例
+     var bingChart = echarts.init(document.getElementById('bing'));
+
+     const posList = [
+         'left',
+         'right',
+         'top',
+         'bottom',
+         'inside',
+         'insideTop',
+         'insideLeft',
+         'insideRight',
+         'insideBottom',
+         'insideTopLeft',
+         'insideTopRight',
+         'insideBottomLeft',
+         'insideBottomRight'
+     ];
+     app.configParameters = {
+         rotate: {
+             min: -90,
+             max: 90
+         },
+         align: {
+             options: {
+                 left: 'left',
+                 center: 'center',
+                 right: 'right'
+             }
+         },
+         verticalAlign: {
+             options: {
+                 top: 'top',
+                 middle: 'middle',
+                 bottom: 'bottom'
+             }
+         },
+         position: {
+             options: posList.reduce(function (map, pos) {
+                 map[pos] = pos;
+                 return map;
+             }, {})
+         },
+         distance: {
+             min: 0,
+             max: 100
+         }
+     };
+     app.config = {
+         rotate: 90,
+         align: 'left',
+         verticalAlign: 'middle',
+         position: 'insideBottom',
+         distance: 15,
+         onChange: function () {
+             const labelOption = {
+                 rotate: app.config.rotate,
+                 align: app.config.align,
+                 verticalAlign: app.config.verticalAlign,
+                 position: app.config.position,
+                 distance: app.config.distance
+             };
+             zhuChart.setOption({
+                 series: [
+                     {
+                         label: labelOption
+                     },
+                     {
+                         label: labelOption
+                     },
+                     {
+                         label: labelOption
+                     },
+                     {
+                         label: labelOption
+                     }
+                 ]
+             });
+         }
+     };
+     const labelOption = {
+         show: true,
+         position: app.config.position,
+         distance: app.config.distance,
+         align: app.config.align,
+         verticalAlign: app.config.verticalAlign,
+         rotate: app.config.rotate,
+         formatter: '{c}  {name|{a}}',
+         fontSize: 16,
+         rich: {
+             name: {}
+         }
+     };
+     var zhuChart = echarts.init(document.getElementById('zhu'));
+
+    </script>
+</body>
+</html>
